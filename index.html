@@ -669,10 +669,11 @@ function examList(ct){
 }
 function teacherLich(){return examList(S.tab)}
 /* ---------- Giáo viên: báo lỗi ---------- */
-function newDraft(){var m=memGV();return {gv:m.gv||'',gvsdt:m.gvsdt||'',ph:m.ph||'',khoi:'',ngay:'',phong:'',vong:'',exId:'',suco:[],khac:'',pv:'Một số thí sinh',kn:[],knkhac:'',rows:[],photos:[]}}
+function newDraft(){var m=memGV();return {gv:m.gv||'',gvsdt:m.gvsdt||'',ph:m.ph||'',khoi:'',ngay:'',phong:(m.ph?phongTheoPh(m.ph):''),vong:'',exId:'',suco:[],khac:'',pv:'Một số thí sinh',kn:[],knkhac:'',rows:[],photos:[]}}
 ['tn','vio','kns'].forEach(function(c){S.drafts[c]=newDraft()});S.draft=S.drafts.tn;
 function D(k,v){S.draft[k]=v}
-function DR(k,v){S.draft[k]=v;if(k==='ph'||k==='khoi'){S.bvf={l:'',q:''};S.draft.rows=S.draft.rows.filter(function(r){return r.tay})}if(k==='khoi'){S.draft.ngay='';S.draft.exId=''}if(k==='ngay')S.draft.exId='';render()}
+function phongTheoPh(ph){var m={'Trường chính':'Phòng thi trường chính','Phân hiệu 1':'Phòng thi số 1','Phân hiệu 2':'Phòng thi số 2','Phân hiệu 3':'Phòng thi số 3'};var p=m[ph];return p&&(S.lists.phong||[]).indexOf(p)>=0?p:''}
+function DR(k,v){S.draft[k]=v;if(k==='ph')S.draft.phong=phongTheoPh(v);if(k==='ph'||k==='khoi'){S.bvf={l:'',q:''};S.draft.rows=S.draft.rows.filter(function(r){return r.tay})}if(k==='khoi'){S.draft.ngay='';S.draft.exId=''}if(k==='ngay')S.draft.exId='';render()}
 function TG(k,v,on){var a=S.draft[k],i=a.indexOf(v);if(on&&i<0)a.push(v);if(!on&&i>=0)a.splice(i,1)}
 function dateOpts(khoi){var seen={};S.exams.forEach(function(e){if(e.ct===S.tab&&String(e.khoi)===String(khoi))seen[e.start.slice(0,10)]=1});return Object.keys(seen).sort()}
 function curExams(){var d=S.draft;return d.khoi&&d.ngay?S.exams.filter(function(e){return e.ct===S.tab&&String(e.khoi)===String(d.khoi)&&e.start.slice(0,10)===d.ngay}):[]}
