@@ -43,6 +43,28 @@ header button.sec{padding:6px 12px}
 .code{font-family:Consolas,monospace;font-weight:bold;letter-spacing:1px}
 footer{text-align:center;color:#5b6785;font-size:13px;line-height:1.6;padding:20px 16px 30px;border-top:1px solid #d5dcec;margin-top:10px}
 iframe{width:100%;height:68vh;border:1px solid var(--line);background:#fff}
+.chatbtn{position:fixed;right:16px;bottom:16px;z-index:40;background:#1e3a8a;color:#fff;border:0;border-radius:24px;padding:13px 18px;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.chatbadge{background:#dc2626;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:4px}
+.chatpnl{position:fixed;right:16px;bottom:16px;z-index:45;width:380px;max-width:calc(100vw - 24px);height:min(540px,82vh);background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden}
+.chathd{background:#1e3a8a;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+.chatx{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:3px 10px;cursor:pointer}
+.chatinfo{padding:8px 12px;background:#eef2fb;font-size:13px;border-bottom:1px solid #dbe3f3}
+.chatbd{flex:1;overflow:auto;padding:10px;background:#f6f8fc;min-height:120px}
+.chatin{display:flex;gap:6px;padding:8px;border-top:1px solid #dbe3f3;align-items:center}
+.chatin input{flex:1;min-width:0}
+.chatimg{cursor:pointer;margin:0}
+.cb{margin:6px 0;display:flex;flex-direction:column}
+.cb.me{align-items:flex-end}.cb.ad{align-items:flex-start}
+.cbt{max-width:84%;padding:8px 11px;border-radius:12px;font-size:15px;word-break:break-word}
+.cb.me .cbt{background:#1e3a8a;color:#fff}.cb.ad .cbt{background:#fff;border:1px solid #d5dcec}
+.cbm{font-size:11px;color:#6b7280;margin-top:2px}
+.chatimgm{max-width:180px;max-height:180px;border-radius:8px;display:block;margin-bottom:4px;cursor:zoom-in;background:#e5e7eb;min-width:60px;min-height:40px}
+.chatadm{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
+.chatlist{flex:1 1 260px;max-width:340px;max-height:70vh;overflow:auto}
+.chatconv{flex:2 1 340px;display:flex;flex-direction:column;border:1px solid #cbd5e1;border-radius:10px;min-height:420px;max-height:70vh;overflow:hidden;background:#fff}
+.chi{border:1px solid #d5dcec;border-radius:8px;padding:8px 10px;margin-bottom:6px;cursor:pointer;background:#fff}
+.chi.on{border-color:#1e3a8a;background:#eef2fb}
+@media(max-width:520px){.chatpnl{right:0;bottom:0;width:100vw;max-width:100vw;height:88vh;border-radius:12px 12px 0 0}}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal>div{background:#fff;border-radius:10px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:18px}
 .thumb{max-width:160px;max-height:110px;border:1px solid var(--line);margin:4px 6px 0 0;cursor:zoom-in;background:#f3f5f9;min-width:60px;min-height:40px}
@@ -439,7 +461,7 @@ var CT={tn:{ten:'Trạng Nguyên Tiếng Việt',ky:'Sân chơi Trạng Nguyên 
 function isCT(t){return !!CT[t]}
 function vongList(ct){return S.lists[CT[ct].vong]||[]}
 function kyName(ct,k){return CT[ct].ky+' Khối '+k}
-var S={mode:'teacher',tab:'tin',sub:'lich',fk:'',ts:{tn:null,vio:null,kns:null},tsFail:{},tsBusy:{},drafts:{},dsf:{k:'',l:'',q:'',p:''},bvf:{l:'',q:''},loaded:false,loi:'',skew:0,simOn:false,simTime:'',
+var S={mode:'teacher',tab:'tin',sub:'lich',fk:'',ts:{tn:null,vio:null,kns:null},tsFail:{},tsBusy:{},drafts:{},dsf:{k:'',l:'',q:'',p:''},bvf:{l:'',q:''},xl:{tn:null,vio:null,kns:null},xlFail:{},xlBusy:{},xlf:{g:'',s:'',d:'',k:'',p:'',l:'',v:'',q:''},xlS:'',kqd:{},loaded:false,loi:'',skew:0,simOn:false,simTime:'',
   exams:[],news:[],lists:JSON.parse(JSON.stringify(DS_MAC_DINH)),cfg:Object.assign({},CFG_MAC_DINH),reports:[],sig:'',pw:'',
   read:{},dirtyLich:{},dirtyCai:false,busy:false,imgCache:{},draft:null};
 try{S.read=JSON.parse(localStorage.getItem('tb_read')||'{}')}catch(e){}
@@ -521,17 +543,19 @@ function badgeMoi(ct){var n=S.reports.filter(function(r){return r.ct===ct&&r.xul
 function subTabs(){
   var t=S.mode==='admin'
     ?[['ds','Danh sách thí sinh'],['lich','Lịch thi'],['loi','Phản hồi báo lỗi'+badgeMoi(S.tab)],['he','Hệ thống thi']]
-    :[['ds','Danh sách thí sinh'],['lich','Lịch thi và mã thi'],['bao','Báo lỗi']];
+    :[['ds','Danh sách thí sinh'],['lich','Lịch thi và mã thi'],['bao','Báo lỗi'],['xl','Theo dõi xử lý']];
   return '<div class="subs">'+t.map(function(x){return '<button class="'+(S.sub===x[0]?'on':'')+'" onclick="goSub(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>';
 }
-function subOK(sub){return (S.mode==='admin'?['ds','lich','loi','he']:['ds','lich','bao']).indexOf(sub)>=0}
+function subOK(sub){return (S.mode==='admin'?['ds','lich','loi','he']:['ds','lich','bao','xl']).indexOf(sub)>=0}
 function go(tab,sub){
+  if(tab==='chat'&&S.mode==='admin')setTimeout(adPollList,0);
   S.tab=tab;S.dsf={k:'',l:'',q:'',p:''};S.bvf={l:'',q:''};
   if(isCT(tab)){S.draft=S.drafts[tab];if(sub)S.sub=sub;if(!subOK(S.sub))S.sub='lich'}
   render();
   if(isCT(tab)&&(S.sub==='ds'||S.sub==='bao'))taiTS(tab);
+  if(isCT(tab)&&S.mode==='teacher'&&S.sub==='xl')taiXL(tab,true);
 }
-function goSub(sub){S.sub=sub;S.dsf={k:'',l:'',q:'',p:''};S.bvf={l:'',q:''};render();if(sub==='ds'||sub==='bao')taiTS(S.tab)}
+function goSub(sub){S.sub=sub;S.dsf={k:'',l:'',q:'',p:''};S.bvf={l:'',q:''};render();if(sub==='ds'||sub==='bao')taiTS(S.tab);if(sub==='xl'&&S.mode==='teacher')taiXL(S.tab,true)}
 function render(){
   var u0=document.querySelector('.modal.urg');if(u0&&S.mode!=='teacher')u0.remove();
   $('#who').innerHTML=S.mode==='admin'
@@ -539,18 +563,19 @@ function render(){
     :'Giáo viên <button class="sec sm" onclick="goLogin()">Đăng nhập quản trị</button>';
   var ub=unread().length;
   var tabs=S.mode==='admin'
-    ?[['tin','Bảng tin'],['tn','Trạng Nguyên Tiếng Việt'+badgeMoi('tn')],['vio','VioEdu'+badgeMoi('vio')],['kns','Kỹ năng sống'+badgeMoi('kns')],['cai','Cài đặt']]
+    ?[['tin','Bảng tin'],['tn','Trạng Nguyên Tiếng Việt'+badgeMoi('tn')],['vio','VioEdu'+badgeMoi('vio')],['kns','Kỹ năng sống'+badgeMoi('kns')],['chat','Hỗ trợ trực tuyến'+(chTong()?' ('+chTong()+')':'')],['cai','Cài đặt']]
     :[['tin','Bảng tin'+(ub?' <span style="background:#2563eb;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px">'+ub+'</span>':'')],['tn','Trạng Nguyên Tiếng Việt'],['vio','VioEdu'],['kns','Kỹ năng sống']];
   var m=$('#main');
-  if(S.mode==='login'){m.innerHTML=loginView();$('#nav').innerHTML='';var p=$('#pw');if(p)p.focus();return}
+  if(S.mode==='login'){m.innerHTML=loginView();$('#nav').innerHTML='';var p=$('#pw');if(p)p.focus();chatVis();return}
   if(isCT(S.tab)&&!subOK(S.sub))S.sub='lich';
   $('#nav').innerHTML=tabs.map(function(t){return '<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
   var body='';
   if(S.tab==='tin')body=S.mode==='admin'?adminTin():teacherTin();
+  else if(S.tab==='chat'&&S.mode==='admin')body=adminChat();
   else if(S.tab==='cai'&&S.mode==='admin')body=adminCai();
   else if(isCT(S.tab)){
     var ct=S.tab,adm=S.mode==='admin';
-    body=subTabs()+(S.sub==='ds'?dsView(ct,adm):S.sub==='lich'?(adm?adminLich(ct):examList(ct)):S.sub==='bao'?teacherBao(ct):S.sub==='loi'?adminLoi(ct):adminHe(ct));
+    body=subTabs()+(S.sub==='ds'?dsView(ct,adm):S.sub==='lich'?(adm?adminLich(ct):examList(ct)):S.sub==='bao'?teacherBao(ct):S.sub==='xl'?teacherXL(ct):S.sub==='loi'?adminLoi(ct):adminHe(ct));
   }
   var head='';
   if(CHUA_CAU_HINH)head+='<div class="stat">Trang chưa được gắn với Apps Script. Thầy dán link /exec vào dòng URL_WEBAPP trong file index.html rồi đưa lại lên Vercel.</div>';
@@ -558,6 +583,8 @@ function render(){
   else if(!S.loaded)head+='<div class="card mut">Đang tải dữ liệu...</div>';
   m.innerHTML=head+(S.mode==='teacher'?alertStrip():'')+body;
   if(S.mode==='teacher')urgentModal();
+  if(S.mode==='admin'&&S.tab==='chat'){adList();adConv()}
+  chatVis();
   if(S.mode==='admin'&&isCT(S.tab)&&S.sub==='he')showSite(CT[S.tab].site);
   if(S.mode==='admin'&&isCT(S.tab)&&S.sub==='loi')taiAnhBaoLoi();
 }
@@ -822,6 +849,7 @@ function adminLoi(ct){
     +'<p class="mut">'+esc(r.ph)+' | Khối '+esc(r.khoi)+' | '+esc(r.phong)+' | Ngày '+esc(dmy(r.ngay))+(r.gio?' '+esc(r.gio):'')+' | Mã thi '+esc(r.ma||'(không có)')+' | '+esc(r.vong)+' | '+r.rows.length+' học sinh | '+r.anh.length+' ảnh | GV: '+esc(r.gvsdt)+'</p>'
     +(r.rows.length?'<div class="tw"><table><tr><th>STT</th><th>Họ và tên</th><th>SBD</th><th>Lớp</th><th>Điểm</th><th>Thời gian</th></tr>'+r.rows.map(function(y,k){return '<tr><td>'+(k+1)+'</td><td>'+esc(y.ten)+'</td><td>'+esc(y.sbd)+'</td><td>'+esc(y.lop)+'</td><td>'+esc(y.diem)+'</td><td>'+esc(y.tg)+'</td></tr>'}).join('')+'</table></div>':'')
     +'<p>'+r.anh.map(function(id){return '<img class="thumb" alt="Ảnh lỗi" data-aid="'+esc(id)+'" onclick="if(this.src)zoom(this.src)">'}).join('')+'</p>'
+    +kqEditor(r,i)
     +'<label class="f">Xử lý</label><div class="chk">'
     +[['moi','Mới'],['xong','Admin đã xử lý được (bỏ qua biên bản)'],['lap','Không xử lý được, lập biên bản']].map(function(o){return '<label><input type="radio" name="x'+i+'" '+(r.xuly===o[0]?'checked':'')+' onchange="datXuLy('+i+',\''+o[0]+'\')">'+o[1]+'</label>'}).join('')+'</div>'
     +(ct==='tn'
@@ -839,6 +867,45 @@ function taiAnhBaoLoi(){
     if(S.imgCache[id]){im.src=S.imgCache[id];return}
     jsonp({viec:'anh',mk:S.pw,id:id}).then(function(d){if(d.ok){S.imgCache[id]=d.du;im.src=d.du}}).catch(function(){});
   });
+}
+function kqDraft(r){
+  var d=S.kqd[r.id];
+  if(!d){d=S.kqd[r.id]=JSON.parse(JSON.stringify(r.kq||{chung:'',rows:[]}));}
+  if(!d.rows)d.rows=[];
+  while(d.rows.length<r.rows.length)d.rows.push({loai:'',ma:'',start:'',dp:0,ghichu:''});
+  return d;
+}
+function caOpts(ct,khoi,sel){
+  var l=S.exams.filter(function(e){return e.ct===ct&&String(e.khoi)===String(khoi)}).sort(function(a,b){return a.start.localeCompare(b.start)});
+  return '<option value="">Chọn ca thi lại</option>'+l.map(function(e){var v=e.ma+'|'+e.start+'|'+(e.dp?1:0);return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(dmy(e.start.slice(0,10))+' '+e.start.slice(11,16)+' - '+(e.dp?'ca dự phòng':'ca chính')+(e.ma?' - '+e.ma:''))+'</option>'}).join('');
+}
+function kqEditor(r,i){
+  var d=kqDraft(r),ct=r.ct;
+  if(!r.rows.length)return '<label class="f">Phản hồi cho giáo viên (hiện ở mục Theo dõi xử lý)</label><textarea rows="2" onchange="S.kqd['+r.id+'].chung=this.value">'+esc(d.chung||'')+'</textarea><p><button class="pri sm" onclick="luuKq('+i+')">Lưu kết quả</button></p>';
+  var h='<label class="f">Kết quả xử lý từng học sinh (giáo viên xem ở mục Theo dõi xử lý)</label>'
+   +'<div class="chk"><span>Xếp tất cả vào ca:</span><select onchange="kqAll('+i+',this.value)">'+caOpts(ct,r.khoi,'')+'</select></div>'
+   +'<div class="tw"><table><tr><th>Họ và tên</th><th>SBD</th><th>Kết quả</th><th>Ca thi lại</th><th>Ghi chú</th></tr>';
+  r.rows.forEach(function(y,k){
+    var x=d.rows[k],sel=x.ma||x.start?x.ma+'|'+x.start+'|'+(x.dp?1:0):'';
+    h+='<tr><td>'+esc(y.ten)+'</td><td>'+esc(y.sbd)+'</td>'
+     +'<td><select onchange="kqSet('+i+','+k+',\'loai\',this.value)"><option value="">Chưa quyết định</option><option value="thilai"'+(x.loai==='thilai'?' selected':'')+'>Thi lại</option><option value="khong"'+(x.loai==='khong'?' selected':'')+'>Không phải thi lại</option></select></td>'
+     +'<td>'+(x.loai==='thilai'?'<select onchange="kqCa('+i+','+k+',this.value)">'+caOpts(ct,y.khoi||r.khoi,sel)+'</select>':'')+'</td>'
+     +'<td><input value="'+esc(x.ghichu||'')+'" onchange="kqSet('+i+','+k+',\'ghichu\',this.value)"></td></tr>';
+  });
+  return h+'</table></div><label class="f">Phản hồi chung cho giáo viên</label><textarea rows="2" onchange="S.kqd['+r.id+'].chung=this.value">'+esc(d.chung||'')+'</textarea>'
+   +'<p><button class="pri sm" onclick="luuKq('+i+')">Lưu kết quả</button>'+(r.kq&&r.kq.time?' <span class="mut">Đã lưu lúc '+esc(fmt(r.kq.time))+'</span>':'')+'</p>';
+}
+function kqSet(i,k,f,v){var r=S.reports[i],d=kqDraft(r);d.rows[k][f]=v;if(f==='loai'&&v!=='thilai'){d.rows[k].ma='';d.rows[k].start='';d.rows[k].dp=0}render()}
+function kqCa(i,k,v){var r=S.reports[i],d=kqDraft(r),p=v.split('|');d.rows[k].ma=p[0]||'';d.rows[k].start=p[1]||'';d.rows[k].dp=p[2]==='1'?1:0}
+function kqAll(i,v){if(!v)return;var r=S.reports[i],d=kqDraft(r),p=v.split('|');d.rows.forEach(function(x){x.loai='thilai';x.ma=p[0]||'';x.start=p[1]||'';x.dp=p[2]==='1'?1:0});render()}
+function luuKq(i){
+  var r=S.reports[i],d=kqDraft(r);
+  var thieu=d.rows.some(function(x){return x.loai==='thilai'&&!x.start});
+  if(thieu){alert('Có học sinh để "Thi lại" nhưng chưa chọn ca thi lại.');return}
+  ghi({viec:'luu_ket_qua',id:r.id,kq:d}).then(function(x){
+    if(!x.ok){alert(x.loi||'Không lưu được.');return}
+    r.kq=x.kq;S.kqd[r.id]=JSON.parse(JSON.stringify(x.kq));alert('Đã lưu. Giáo viên sẽ thấy ở mục Theo dõi xử lý.');render();
+  }).catch(function(e){alert('Chưa lưu được: '+loiTxt(e))});
 }
 function datXuLy(i,v){
   var r=S.reports[i],cu=r.xuly;r.xuly=v;
@@ -1011,6 +1078,298 @@ function bvTay(){addRow();$('#bvs').innerHTML=bvSelHtml()}
 
 /* ---------- Danh sách thí sinh ---------- */
 function norm(t){return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
+function sdtLoc(){var n=String(S.xlf.s||'').replace(/\D/g,'');return n.length>=6?n:''}
+function taiXL(ct,force){
+  if(CHUA_CAU_HINH)return Promise.resolve();
+  var sd=sdtLoc();
+  if(S.xlBusy[ct]||(S.xl[ct]!==null&&!force&&sd===S.xlS))return Promise.resolve();
+  S.xlBusy[ct]=1;S.xlFail[ct]=0;S.xlS=sd;
+  var q={viec:'xu_ly_cong_khai',ct:ct};if(sd)q.sdt=sd;
+  return jsonp(q).then(function(d){if(d.ok&&sd===S.xlS){S.xl[ct]=d.ds}else if(!d.ok){S.xlFail[ct]=1}}).catch(function(){S.xlFail[ct]=1})
+   .then(function(){S.xlBusy[ct]=0;if(sd!==sdtLoc()){taiXL(ct,true);return}if(S.sub==='xl'&&!nhanFocus()&&!coModal())render();else if(S.sub==='xl'&&$('#xlbody'))$('#xlbody').innerHTML=xlBody(ct)});
+}
+var TT_XL={moi:'Đã tiếp nhận, chờ xử lý',xong:'Đã xử lý xong',lap:'Đã lập biên bản'};
+function kqTxt(k){
+  if(!k||!k.loai)return '<span class="mut">Chờ xử lý</span>';
+  if(k.loai==='khong')return 'Không phải thi lại';
+  return '<b>Thi lại: '+esc(k.start?dmy(k.start.slice(0,10))+' '+k.start.slice(11,16):'(chưa rõ ngày giờ)')+'</b>'+(k.dp?' (ca dự phòng)':(k.start?' (ca chính)':''))+(k.ma?', mã thi <span class="code">'+esc(k.ma)+'</span>':'');
+}
+function xlSV(){var f=S.xlf;return !!(f.l||norm(f.q))}
+function xlRowOK(y,r){
+  var f=S.xlf,q=norm(f.q);
+  if(f.l&&y.lop!==f.l)return false;
+  if(q&&norm(y.ten+' '+y.sbd).indexOf(q)<0)return false;
+  return true;
+}
+function xlList(ct){
+  var L=(S.xl[ct]||[]),f=S.xlf,g=norm(f.g);
+  return L.filter(function(r){
+    if(g&&norm(r.gv).indexOf(g)<0)return false;
+    if(f.d&&r.ngay!==f.d)return false;
+    if(f.k&&String(r.khoi)!==f.k)return false;
+    if(f.p&&r.ph!==f.p)return false;
+    if(f.v&&r.vong!==f.v)return false;
+    if(xlSV()&&!r.rows.some(function(y){return xlRowOK(y,r)}))return false;
+    return true;
+  });
+}
+function xlBody(ct){
+  var L=xlList(ct),flat=[];
+  L.forEach(function(r){r.rows.forEach(function(y,i){var k=r.kq&&r.kq.rows&&r.kq.rows[i];if(k&&k.loai==='thilai'&&xlRowOK(y,r))flat.push({r:r,y:y,k:k})})});
+  flat.sort(function(a,b){return (a.k.start||'9').localeCompare(b.k.start||'9')||a.y.ten.localeCompare(b.y.ten)});
+  var h='<h2 style="font-size:16px;margin:6px 0">Học sinh được xếp thi lại ('+flat.length+')</h2>';
+  if(flat.length){
+    h+='<div class="tw"><table><tr><th>STT</th><th>Ngày giờ thi lại</th><th>Ca</th><th>Mã thi</th><th>Họ và tên</th><th>Số báo danh</th><th>Lớp</th><th>Khối</th><th>Phân hiệu</th><th>Giáo viên báo lỗi</th></tr>';
+    flat.forEach(function(x,i){h+='<tr><td>'+(i+1)+'</td><td><b>'+esc(x.k.start?dmy(x.k.start.slice(0,10))+' '+x.k.start.slice(11,16):'(chưa rõ)')+'</b></td><td>'+(x.k.dp?'Dự phòng':'Chính')+'</td><td class="code">'+esc(x.k.ma)+'</td><td>'+esc(x.y.ten)+'</td><td class="code">'+esc(x.y.sbd)+'</td><td>'+esc(x.y.lop)+'</td><td>'+esc(x.y.khoi||x.r.khoi)+'</td><td>'+esc(x.r.ph)+'</td><td>'+esc(x.r.gv)+'</td></tr>'});
+    h+='</table></div>';
+  }else h+='<p class="mut">Chưa có học sinh nào được xếp thi lại.</p>';
+  h+='<h2 style="font-size:16px;margin:18px 0 6px">Chi tiết từng báo lỗi ('+L.length+')</h2>';
+  if(!L.length)h+='<p class="mut">Không có báo lỗi phù hợp.</p>';
+  L.forEach(function(r){
+    h+='<div class="card" style="margin:10px 0"><b>'+esc(r.gv||'(chưa ghi tên)')+'</b> <span class="mut">gửi lúc '+esc(fmt(r.time))+'</span> <span class="tag '+(r.xuly==='moi'?'':'done')+'">'+esc(TT_XL[r.xuly]||TT_XL.moi)+'</span>'
+     +'<p class="mut" style="margin:4px 0">'+esc(r.ph)+' | Khối '+esc(r.khoi)+' | '+esc(r.phong)+' | Ngày thi '+esc(dmy(r.ngay))+(r.gio?' '+esc(r.gio):'')+(r.ma?' | Mã thi '+esc(r.ma):'')+'</p>'
+     +'<p style="margin:4px 0">Sự cố: '+esc(r.suco.join(', ')||'-')+(r.khac?' ('+esc(r.khac)+')':'')+'</p>'
+     +(r.kq&&r.kq.chung?'<p style="margin:4px 0"><b>Phản hồi của thầy quản trị:</b> '+esc(r.kq.chung)+'</p>':'');
+    if(r.rows.length){
+      h+='<div class="tw"><table><tr><th>Họ và tên</th><th>Số báo danh</th><th>Lớp</th><th>Kết quả xử lý</th><th>Ghi chú</th></tr>';
+      r.rows.forEach(function(y,i){if(!xlRowOK(y,r))return;var k=r.kq&&r.kq.rows&&r.kq.rows[i];h+='<tr><td>'+esc(y.ten)+'</td><td class="code">'+esc(y.sbd)+'</td><td>'+esc(y.lop)+'</td><td>'+kqTxt(k)+'</td><td>'+esc(k&&k.ghichu||'')+'</td></tr>'});
+      h+='</table></div>';
+    }
+    h+='</div>';
+  });
+  return h;
+}
+function xlLoc(){
+  var f=S.xlf;f.g=$('#xlg').value;f.s=$('#xls').value;f.d=$('#xld').value;f.k=$('#xlk').value;f.p=$('#xlp').value;f.l=$('#xll').value;f.v=$('#xlv').value;f.q=$('#xlq').value;
+  var sd=sdtLoc();
+  var tb=$('#xlsn');if(tb)tb.textContent=(String(f.s).replace(/\D/g,'').length&&!sd)?'Nhập ít nhất 6 chữ số để lọc theo số điện thoại.':'';
+  if(sd!==S.xlS)taiXL(S.tab,true);else $('#xlbody').innerHTML=xlBody(S.tab);
+}
+function xlReset(){S.xlf={g:'',s:'',d:'',k:'',p:'',l:'',v:'',q:''};if(S.xlS){S.xlS='';taiXL(S.tab,true)}render()}
+function xlOpts(arr,cur,fmtf){return '<option value="">Tất cả</option>'+arr.map(function(x){return '<option value="'+esc(x)+'"'+(cur===x?' selected':'')+'>'+esc(fmtf?fmtf(x):x)+'</option>'}).join('')}
+function teacherXL(ct){
+  var L=S.xl[ct],f=S.xlf;
+  var h='<div class="card"><h2>Theo dõi xử lý - '+esc(CT[ct].ten)+'</h2><p class="mut">Thầy cô xem tình trạng xử lý các báo lỗi đã gửi, và học sinh nào được thi lại vào ngày giờ nào, ca nào. Trang tự cập nhật mỗi phút.</p>';
+  if(L===null)return h+(S.xlFail[ct]?'<p class="mut">Không tải được. <button class="sec sm" onclick="taiXL(\''+ct+'\',true)">Thử lại</button></p>':'<p class="mut">Đang tải...</p>')+'</div>';
+  var ngay={},vong={},lop={};
+  L.forEach(function(r){if(r.ngay)ngay[r.ngay]=1;if(r.vong)vong[r.vong]=1;r.rows.forEach(function(y){if(y.lop)lop[y.lop]=1})});
+  var ng=Object.keys(ngay).sort(),vg=Object.keys(vong).sort(),lp=Object.keys(lop).sort();
+  h+='<div class="row"><div><label class="f">Giáo viên</label><input id="xlg" value="'+esc(f.g)+'" oninput="xlLoc()"></div>'
+   +'<div><label class="f">Số điện thoại giáo viên</label><input id="xls" inputmode="tel" value="'+esc(f.s)+'" oninput="xlLoc()"></div>'
+   +'<div><label class="f">Ngày thi</label><select id="xld" onchange="xlLoc()">'+xlOpts(ng,f.d,dmy)+'</select></div>'
+   +'<div><label class="f">Khối thi</label><select id="xlk" onchange="xlLoc()">'+xlOpts(['1','2','3','4','5'],f.k)+'</select></div></div>'
+   +'<div class="row"><div><label class="f">Phân hiệu</label><select id="xlp" onchange="xlLoc()">'+xlOpts(S.lists.ph,f.p)+'</select></div>'
+   +'<div><label class="f">Lớp</label><select id="xll" onchange="xlLoc()">'+xlOpts(lp,f.l)+'</select></div>'
+   +'<div><label class="f">Vòng thi</label><select id="xlv" onchange="xlLoc()">'+xlOpts(vg,f.v)+'</select></div>'
+   +'<div><label class="f">Tên thí sinh hoặc số báo danh</label><input id="xlq" value="'+esc(f.q)+'" oninput="xlLoc()"></div></div>'
+   +'<p class="mut" id="xlsn" style="margin:2px 0">'+((String(f.s).replace(/\D/g,'').length&&!sdtLoc())?'Nhập ít nhất 6 chữ số để lọc theo số điện thoại.':'')+'</p>'
+   +'<p><button class="sec sm" onclick="xlReset()">Xóa bộ lọc</button></p>'
+   +'<div id="xlbody">'+xlBody(ct)+'</div></div>';
+  return h;
+}
+/* ---------- Chat hỗ trợ trực tuyến ---------- */
+var C={tk:'',info:{ten:'',sdt:'',ph:'',phong:''},msgs:[],last:0,seen:0,open:false,edit:false,photo:'',img:{},tick:0,busy:false};
+function cLoad(){
+  try{var m=JSON.parse(localStorage.getItem('tb_chat')||'{}');C.tk=m.tk||'';C.info=m.info||C.info;C.seen=m.seen||0}catch(e){}
+  var g=memGV();if(!C.info.ten&&g.gv)C.info.ten=g.gv;if(!C.info.sdt&&g.gvsdt)C.info.sdt=g.gvsdt;if(!C.info.ph&&g.ph)C.info.ph=g.ph;
+  if(C.info.ph&&!C.info.phong)C.info.phong=phongTheoPh(C.info.ph);
+}
+function cSave(){try{localStorage.setItem('tb_chat',JSON.stringify({tk:C.tk,info:C.info,seen:C.seen}))}catch(e){}}
+function cTk(){
+  if(!C.tk){var a='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',s='';
+    try{var u=new Uint8Array(24);crypto.getRandomValues(u);for(var i=0;i<24;i++)s+=a[u[i]%62]}catch(e){for(var j=0;j<24;j++)s+=a[Math.floor(Math.random()*62)]}
+    C.tk=s;cSave()}
+  return C.tk;
+}
+function cHH(t){return String(t||'').slice(11,16)}
+function cUnread(){return C.msgs.filter(function(m){return m.tu==='ad'&&typeof m.id==='number'&&m.id>C.seen}).length}
+function cBadge(){var n=cUnread(),b=$('#chatbadge');if(b){b.textContent=n;b.style.display=n&&!C.open?'inline-block':'none'}}
+function chatBuild(){
+  if($('#chatbtn'))return;
+  var b=document.createElement('button');b.id='chatbtn';b.className='chatbtn';b.setAttribute('aria-label','Mở hỗ trợ trực tuyến');
+  b.innerHTML='Hỗ trợ trực tuyến <span id="chatbadge" class="chatbadge" style="display:none">0</span>';b.onclick=cMo;document.body.appendChild(b);
+  var p=document.createElement('div');p.id='chatpnl';p.className='chatpnl';document.body.appendChild(p);
+}
+function chatVis(){
+  chatBuild();var show=S.mode==='teacher'&&!CHUA_CAU_HINH;
+  $('#chatbtn').style.display=show&&!C.open?'inline-block':'none';
+  $('#chatpnl').style.display=show&&C.open?'flex':'none';
+}
+function cMo(){C.open=true;C.edit=false;chatVis();cRender();if(C.tk&&C.info.ten){cPoll(true)}}
+function cDong(){C.open=false;chatVis();cBadge()}
+function cRender(){
+  var p=$('#chatpnl'),h='<div class="chathd"><b>Hỗ trợ trực tuyến</b><button class="chatx" onclick="cDong()" aria-label="Đóng">Đóng</button></div>';
+  if(!C.info.ten||C.edit){
+    h+='<div class="chatbd" style="padding:12px;overflow:auto"><p class="mut" style="margin-top:0">Thầy cô nhập thông tin để thầy quản trị biết đang hỗ trợ ai, ở phòng thi nào.</p>'
+     +'<label class="f">Họ và tên giáo viên</label><input id="ci_ten" value="'+esc(C.info.ten)+'">'
+     +'<label class="f">Số điện thoại</label><input id="ci_sdt" inputmode="tel" value="'+esc(C.info.sdt)+'">'
+     +'<label class="f">Phân hiệu</label><select id="ci_ph" onchange="cPh()">'+selOpts(S.lists.ph,C.info.ph,'Chọn phân hiệu')+'</select>'
+     +'<label class="f">Phòng thi</label><select id="ci_phong">'+selOpts(S.lists.phong,C.info.phong,'Chọn phòng thi')+'</select>'
+     +'<p><button class="pri" onclick="cLuuInfo()">'+(C.edit?'Lưu thông tin':'Bắt đầu chat')+'</button>'+(C.edit?' <button class="sec" onclick="C.edit=false;cRender()">Hủy</button>':'')+'</p></div>';
+  }else{
+    h+='<div class="chatinfo">'+esc(C.info.ten)+(C.info.phong?' | '+esc(C.info.phong):'')+' <a href="#" onclick="C.edit=true;cRender();return false">Sửa thông tin</a></div>'
+     +'<div id="cmsgs" class="chatbd"></div>'
+     +'<div id="cprev" class="mut" style="padding:0 10px;font-size:13px">'+(C.photo?'Đã chọn 1 ảnh. <a href="#" onclick="C.photo=\'\';cRender();return false">Bỏ ảnh</a>':'')+'</div>'
+     +'<div class="chatin"><input id="cin" placeholder="Nhập tin nhắn..." maxlength="1000" onkeydown="if(event.key===\'Enter\'){cSend();return false}">'
+     +'<label class="sec sm chatimg">Ảnh<input type="file" accept="image/*" style="display:none" onchange="cAnh(this)"></label><button class="pri sm" onclick="cSend()">Gửi</button></div>';
+  }
+  p.innerHTML=h;
+  if($('#cmsgs')){cMsgs(true);var i=$('#cin');if(i&&!/Mobi|Android/i.test(navigator.userAgent))i.focus()}
+}
+function cPh(){var p=$('#ci_ph').value;C.info.ph=p;$('#ci_phong').innerHTML=selOpts(S.lists.phong,phongTheoPh(p),'Chọn phòng thi')}
+function cLuuInfo(){
+  var t=$('#ci_ten').value.trim();if(!t){alert('Thầy cô nhập họ và tên.');return}
+  C.info={ten:t,sdt:$('#ci_sdt').value.trim(),ph:$('#ci_ph').value,phong:$('#ci_phong').value};
+  cTk();cSave();C.edit=false;cRender();cPoll(true);
+}
+function cBubble(m,retry,nhan){
+  var mine=m.tu==='gv',im=m.anh?'<img class="chatimgm" alt="Ảnh" data-cimg="'+esc(m.anh)+'">':'';
+  return '<div class="cb '+(mine?'me':'ad')+'"><div class="cbt">'+im+(m.nd?esc(m.nd).replace(/\n/g,'<br>'):'')+'</div><div class="cbm">'+(m.pend?'Đang gửi...':m.fail?'Chưa gửi được. <a href="#" onclick="'+retry+'(\''+esc(String(m.id))+'\');return false">Gửi lại</a>':esc(cHH(m.time)))+(mine||!nhan?'':' | Thầy quản trị')+'</div></div>';
+}
+function cMsgs(force){
+  var e=$('#cmsgs');if(!e)return;
+  var gan=force||e.scrollHeight-e.scrollTop-e.clientHeight<80;
+  e.innerHTML=C.msgs.length?C.msgs.map(function(m){return cBubble(m,'cRetry',true)}).join(''):'<p class="mut" style="padding:10px">Thầy cô gõ tin nhắn bên dưới, thầy quản trị sẽ trả lời tại đây. Vui lòng giữ trang này mở.</p>';
+  if(gan)e.scrollTop=e.scrollHeight;
+  [].forEach.call(e.querySelectorAll('img[data-cimg]'),function(im){
+    var id=im.getAttribute('data-cimg');
+    if(C.img[id]){im.src=C.img[id];im.onclick=function(){zoom(im.src)};return}
+    jsonp({viec:'chat_anh',tk:C.tk,id:id}).then(function(d){if(d.ok){C.img[id]=d.du;im.src=d.du;im.onclick=function(){zoom(im.src)}}}).catch(function(){});
+  });
+}
+function cAnh(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  shrink(f,1280,.8).then(function(d){C.photo=d;var x=$('#cprev');if(x)x.innerHTML='Đã chọn 1 ảnh. <a href="#" onclick="C.photo=\'\';cRender();return false">Bỏ ảnh</a>'}).catch(function(e){alert(e.message)});
+  inp.value='';
+}
+function cSend(retry){
+  var i=$('#cin'),nd=retry?retry.nd:(i?i.value.trim():''),anh=retry?retry.photo:C.photo;
+  if(!nd&&!anh)return;
+  var tmp=retry||{id:'t'+Date.now(),tu:'gv',nd:nd,time:vnNow(),pend:1,photo:anh};
+  if(!retry){C.msgs.push(tmp);if(i)i.value='';C.photo='';var pv=$('#cprev');if(pv)pv.innerHTML=''}else{tmp.pend=1;tmp.fail=0}
+  cMsgs(true);
+  post({viec:'chat_gui',tk:cTk(),ten:C.info.ten,sdt:C.info.sdt,ph:C.info.ph,phong:C.info.phong,nd:nd,anh:anh||''}).then(function(d){
+    if(!d.ok){tmp.pend=0;tmp.fail=1;if(d.loi)alert(d.loi);cMsgs(true);return}
+    var ix=C.msgs.indexOf(tmp);
+    var da=C.msgs.some(function(m){return m.id===d.id});
+    if(ix>=0){if(da)C.msgs.splice(ix,1);else{tmp.id=d.id;tmp.pend=0;tmp.time=d.time;tmp.anh=d.anh||'';if(d.anh&&anh)C.img[d.anh]=anh}}
+    cMsgs(true);
+  }).catch(function(){tmp.pend=0;tmp.fail=1;cMsgs(true)});
+}
+function cRetry(id){var m=C.msgs.filter(function(x){return String(x.id)===String(id)})[0];if(m)cSend(m)}
+function vnNow(){return new Date(Date.now()+S.skew+7*3600e3).toISOString().slice(0,16)}
+function cPoll(vaoDay){
+  if(!C.tk||!C.info.ten||C.busy||CHUA_CAU_HINH)return;
+  C.busy=true;
+  jsonp({viec:'chat_lay',tk:C.tk,sau:C.last}).then(function(d){
+    if(!d.ok)return;
+    var moi=0;
+    d.tin.forEach(function(m){if(!C.msgs.some(function(x){return x.id===m.id})){
+      var i=C.msgs.findIndex(function(x){return x.pend&&x.tu===m.tu&&x.nd===m.nd});
+      if(i>=0)C.msgs.splice(i,1);
+      C.msgs.push(m);moi++}});
+    C.msgs.sort(function(a,b){return (typeof a.id==='number'?a.id:9e18)-(typeof b.id==='number'?b.id:9e18)});
+    if(d.cuoi>C.last)C.last=d.cuoi;
+    if(C.open){var mx=C.msgs.reduce(function(a,m){return typeof m.id==='number'&&m.id>a?m.id:a},0);if(mx>C.seen){C.seen=mx;cSave()}if(moi||vaoDay)cMsgs(false)}
+    cBadge();
+  }).catch(function(){}).then(function(){C.busy=false});
+}
+setInterval(function(){
+  if(S.mode!=='teacher')return;C.tick++;
+  if(C.open){if(!document.hidden||C.tick%4===0)cPoll()}
+  else if(C.tk&&C.tick%5===0&&!document.hidden)cPoll();
+},4000);
+
+/* ---------- Chat: phía quản trị ---------- */
+var CH={list:[],cur:'',msgs:{},last:{},draft:'',photo:'',onlyWait:false,tick:0,busy:false,tot:0,img:{}};
+function chTong(){return CH.list.reduce(function(a,x){return a+(x.cd||0)},0)}
+function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();setTimeout(function(){o.stop();a.close()},200)}catch(e){}}
+var TITLE0=document.title;
+function chNav(){var n=chTong();[].forEach.call(document.querySelectorAll('#nav button'),function(b){if(b.textContent.indexOf('Hỗ trợ trực tuyến')===0)b.textContent='Hỗ trợ trực tuyến'+(n?' ('+n+')':'')})}
+function chTieuDe(){chNav();var n=chTong();document.title=n?'('+n+') Có tin nhắn hỗ trợ - '+TITLE0:TITLE0}
+function adminChat(){
+  return '<div class="card"><h2>Hỗ trợ trực tuyến</h2><p class="mut">Giáo viên bấm nút "Hỗ trợ trực tuyến" ở góc màn hình để nhắn cho thầy. Thầy giữ trang này mở để nhận tin nhanh. Tin mới có tiếng báo và hiện số trên tab trình duyệt.</p>'
+   +'<div class="chatadm"><div class="chatlist"><label style="display:block;margin-bottom:6px"><input type="checkbox" '+(CH.onlyWait?'checked':'')+' onchange="CH.onlyWait=this.checked;adList()"> Chỉ cuộc đang chờ thầy trả lời</label><div id="adlist"></div></div>'
+   +'<div class="chatconv" id="adconv"></div></div></div>';
+}
+function adList(){
+  var e=$('#adlist');if(!e)return;
+  var L=CH.list.filter(function(x){return !CH.onlyWait||x.tu==='gv'});
+  e.innerHTML=L.length?L.map(function(x){
+    return '<div class="chi'+(x.tk===CH.cur?' on':'')+'" onclick="adMo(\''+x.tk+'\')"><div><b>'+esc(x.ten)+'</b>'+(x.cd?' <span class="chatbadge">'+x.cd+'</span>':'')+'</div><div class="mut" style="font-size:12px">'+esc(x.ph)+(x.phong?' | '+esc(x.phong):'')+'</div><div style="font-size:13px">'+(x.tu==='ad'?'Thầy: ':'')+esc(x.cuoi)+'</div><div class="mut" style="font-size:12px">'+esc(fmt(x.cn))+'</div></div>';
+  }).join(''):'<p class="mut">Chưa có cuộc chat nào.</p>';
+}
+function adConv(){
+  var e=$('#adconv');if(!e)return;
+  var x=CH.list.filter(function(y){return y.tk===CH.cur})[0];
+  if(!x){e.innerHTML='<p class="mut" style="padding:12px">Thầy chọn một cuộc chat ở bên trái.</p>';return}
+  if($('#admsgs')&&e.getAttribute('data-tk')===CH.cur){adMsgs();return}
+  e.setAttribute('data-tk',CH.cur);
+  e.innerHTML='<div class="chatinfo"><b>'+esc(x.ten)+'</b> | '+(x.sdt?'<a href="tel:'+esc(x.sdt)+'">'+esc(x.sdt)+'</a>':'chưa có số')+' | '+esc(x.ph)+(x.phong?' | '+esc(x.phong):'')+'</div>'
+   +'<div id="admsgs" class="chatbd"></div><div id="adprev" class="mut" style="padding:0 10px;font-size:13px">'+(CH.photo?'Đã chọn 1 ảnh.':'')+'</div>'
+   +'<div class="chatin"><input id="adin" placeholder="Trả lời giáo viên..." maxlength="1000" value="'+esc(CH.draft)+'" oninput="CH.draft=this.value" onkeydown="if(event.key===\'Enter\'){adSend();return false}">'
+   +'<label class="sec sm chatimg">Ảnh<input type="file" accept="image/*" style="display:none" onchange="adAnh(this)"></label><button class="pri sm" onclick="adSend()">Gửi</button></div>';
+  adMsgs(true);
+}
+function adMsgs(force){
+  var e=$('#admsgs');if(!e)return;var L=CH.msgs[CH.cur]||[];
+  var gan=force||e.scrollHeight-e.scrollTop-e.clientHeight<80;
+  e.innerHTML=L.length?L.map(function(m){return cBubble({id:m.id,tu:m.tu==='ad'?'gv':'ad',nd:m.nd,anh:m.anh,time:m.time,pend:m.pend,fail:m.fail},'adRetry',false)}).join(''):'<p class="mut" style="padding:10px">Chưa có tin nhắn.</p>';
+  if(gan)e.scrollTop=e.scrollHeight;
+  [].forEach.call(e.querySelectorAll('img[data-cimg]'),function(im){
+    var id=im.getAttribute('data-cimg');
+    if(CH.img[id]){im.src=CH.img[id];im.onclick=function(){zoom(im.src)};return}
+    jsonp({viec:'anh',mk:S.pw,id:id}).then(function(d){if(d.ok){CH.img[id]=d.du;im.src=d.du;im.onclick=function(){zoom(im.src)}}}).catch(function(){});
+  });
+}
+function adMo(tk){
+  CH.cur=tk;CH.draft='';CH.photo='';adList();var c=$('#adconv');if(c)c.removeAttribute('data-tk');adConv();
+  adLay(tk,true);
+}
+function adLay(tk,doc){
+  return jsonp({viec:'chat_xem',mk:S.pw,tk:tk,sau:CH.last[tk]||0}).then(function(d){
+    if(!d.ok)return;var L=CH.msgs[tk]=CH.msgs[tk]||[];var moi=0;
+    d.tin.forEach(function(m){if(!L.some(function(x){return x.id===m.id})){var i=L.findIndex(function(x){return x.pend&&x.tu===m.tu&&x.nd===m.nd});if(i>=0)L.splice(i,1);L.push(m);moi++}});
+    L.sort(function(a,b){return (typeof a.id==='number'?a.id:9e18)-(typeof b.id==='number'?b.id:9e18)});
+    if(d.cuoi>(CH.last[tk]||0))CH.last[tk]=d.cuoi;
+    if(tk===CH.cur&&S.tab==='chat'){if(moi||doc)adMsgs(doc);var x=CH.list.filter(function(y){return y.tk===tk})[0];if(x&&x.cd>0){x.cd=0;adList();chTieuDe();post({viec:'chat_da_doc',mk:S.pw,tk:tk}).catch(function(){})}}
+  }).catch(function(){});
+}
+function adRetry(id){var m=(CH.msgs[CH.cur]||[]).filter(function(x){return String(x.id)===String(id)})[0];if(m)adSend(m)}
+function adAnh(inp){var f=inp.files&&inp.files[0];if(!f)return;shrink(f,1280,.8).then(function(d){CH.photo=d;var x=$('#adprev');if(x)x.textContent='Đã chọn 1 ảnh.'}).catch(function(e){alert(e.message)});inp.value=''}
+function adSend(retry){
+  var i=$('#adin'),tk=CH.cur,nd=retry?retry.nd:(i?i.value.trim():''),anh=retry?retry.photo:CH.photo;
+  if(!tk||(!nd&&!anh))return;
+  var L=CH.msgs[tk]=CH.msgs[tk]||[],tmp=retry||{id:'t'+Date.now(),tu:'ad',nd:nd,time:vnNow(),pend:1,photo:anh};
+  if(!retry){L.push(tmp);if(i)i.value='';CH.draft='';CH.photo='';var pv=$('#adprev');if(pv)pv.textContent=''}else{tmp.pend=1;tmp.fail=0}
+  adMsgs(true);
+  ghi({viec:'chat_gui_ad',tk:tk,nd:nd,anh:anh||''}).then(function(d){
+    if(!d.ok){tmp.pend=0;tmp.fail=1;alert(d.loi||'Chưa gửi được.');adMsgs(true);return}
+    var ix=L.indexOf(tmp),da=L.some(function(m){return m.id===d.id});
+    if(ix>=0){if(da)L.splice(ix,1);else{tmp.id=d.id;tmp.pend=0;tmp.time=d.time;tmp.anh=d.anh||'';if(d.anh&&anh)CH.img[d.anh]=anh}}
+    var x=CH.list.filter(function(y){return y.tk===tk})[0];if(x){x.tu='ad';x.cuoi=nd||'[Ảnh]';x.cd=0}
+    adMsgs(true);adList();
+  }).catch(function(){tmp.pend=0;tmp.fail=1;adMsgs(true)});
+}
+function adPollList(){
+  if(CH.busy||S.mode!=='admin'||CHUA_CAU_HINH)return;CH.busy=true;
+  var cu=chTong();
+  jsonp({viec:'chat_ds',mk:S.pw}).then(function(d){
+    if(!d.ok)return;
+    var cd=Object.keys(CH.last).length;
+    CH.list=d.ds;var n=chTong();
+    if(n>cu&&CH.tot!==-1){beep()}
+    CH.tot=n;chTieuDe();
+    if(S.tab==='chat'){adList();if(CH.cur){var x=d.ds.filter(function(y){return y.tk===CH.cur})[0];if(x&&x.idc>(CH.last[CH.cur]||0))adLay(CH.cur,false);else if(x&&x.cd>0)adLay(CH.cur,false);adConv()}}
+    else if(n!==cu&&!nhanFocus()&&!coModal())render();
+  }).catch(function(){}).then(function(){CH.busy=false});
+}
+setInterval(function(){
+  if(S.mode!=='admin')return;CH.tick++;
+  if(S.tab==='chat'){if(!document.hidden||CH.tick%4===0)adPollList()}
+  else if(CH.tick%5===0)adPollList();
+},4000);
+
 function taiTS(ct,force){
   if(CHUA_CAU_HINH)return Promise.resolve();
   if(S.tsBusy[ct]||(S.ts[ct]!==null&&!force))return Promise.resolve();
@@ -1155,6 +1514,7 @@ function tomTatDs(ct,ds,bo){
 
 /* ---------- Khởi động ---------- */
 (function start(){
+  cLoad();if(C.tk&&C.info.ten)setTimeout(function(){if(S.mode==='teacher')cPoll()},1500);
   var pw='';try{pw=sessionStorage.getItem('tb_pw')||''}catch(e){}
   if(pw&&!CHUA_CAU_HINH){
     S.pw=pw;S.mode='admin';S.tab='tn';S.sub='lich';
@@ -1168,7 +1528,8 @@ function tomTatDs(ct,ds,bo){
     var bao=S.mode==='teacher'&&isCT(S.tab)&&S.sub==='bao',he=S.mode==='admin'&&isCT(S.tab)&&S.sub==='he';
     if(S.mode==='login')return;
     taiLai(true).then(function(){});
-    if(!bao&&!he&&!nhanFocus()&&!coModal())render();
+    if(S.mode==='teacher'&&isCT(S.tab)&&S.sub==='xl')taiXL(S.tab,true);
+    if(!bao&&!he&&S.tab!=='chat'&&!nhanFocus()&&!coModal())render();
   },60000);
   setInterval(function(){
     if(S.mode==='login'||document.hidden)return;
