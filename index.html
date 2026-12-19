@@ -43,6 +43,7 @@ header button.sec{padding:6px 12px}
 .code{font-family:Consolas,monospace;font-weight:bold;letter-spacing:1px}
 footer{text-align:center;color:#5b6785;font-size:13px;line-height:1.6;padding:20px 16px 30px;border-top:1px solid #d5dcec;margin-top:10px}
 iframe{width:100%;height:68vh;border:1px solid var(--line);background:#fff}
+.lk{display:inline-block;background:#1e3a8a;color:#fff;border-radius:8px;padding:10px 14px;text-decoration:none;font-weight:600;min-height:44px;box-sizing:border-box}
 .chatbtn{position:fixed;right:16px;bottom:16px;z-index:40;background:#1e3a8a;color:#fff;border:0;border-radius:24px;padding:13px 18px;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .chatbadge{background:#dc2626;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:4px}
 .chatpnl{position:fixed;right:16px;bottom:16px;z-index:45;width:380px;max-width:calc(100vw - 24px);height:min(540px,82vh);background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden}
@@ -438,7 +439,7 @@ var SITES=[
 var SUCO=['Mất điện','Mất internet','Máy tính bị lỗi','Trường hợp khác'];
 var CFG_MAC_DINH={so:'Sở Giáo dục và Đào tạo Thanh Hoá',truong:'Trường Tiểu học Thăng Bình',hoidong:'Trường Tiểu học Thăng Bình',xa:'Thăng Bình',huyen:'',tinh:'Thanh Hoá',truongRow:'Tiểu học Thăng Bình',
   gt1:'Đặng Thị Thuỳ',gt1sdt:'',gt2:'Phạm Ngọc Dũng',gt2sdt:'',ct:'Phạm Ngọc Dũng',ctsdt:'',daidien:'Phạm Ngọc Dũng'};
-var DS_MAC_DINH={pl:{A:'Trường chính',B:'Phân hiệu 1',C:'Phân hiệu 2',D:'Phân hiệu 3'},vong_vio:[],vong_kns:[],ph:['Phân hiệu 1','Phân hiệu 2','Phân hiệu 3','Trường chính'],phong:['Phòng thi số 1','Phòng thi số 2','Phòng thi số 3','Phòng thi trường chính'],vong:['Vòng 7 - Sơ khảo - Cấp trường']};
+var DS_MAC_DINH={gk:{},pl:{A:'Trường chính',B:'Phân hiệu 1',C:'Phân hiệu 2',D:'Phân hiệu 3'},vong_vio:[],vong_kns:[],ph:['Phân hiệu 1','Phân hiệu 2','Phân hiệu 3','Trường chính'],phong:['Phòng thi số 1','Phòng thi số 2','Phòng thi số 3','Phòng thi trường chính'],vong:['Vòng 7 - Sơ khảo - Cấp trường']};
 var LICH_MAU=(function(){
   var ky='Sân chơi Trạng Nguyên Tiếng Việt Khối ',v='Vòng 7 - Sơ khảo - Cấp trường';
   var d=[
@@ -461,7 +462,7 @@ var CT={tn:{ten:'Trạng Nguyên Tiếng Việt',ky:'Sân chơi Trạng Nguyên 
 function isCT(t){return !!CT[t]}
 function vongList(ct){return S.lists[CT[ct].vong]||[]}
 function kyName(ct,k){return CT[ct].ky+' Khối '+k}
-var S={mode:'teacher',tab:'tin',sub:'lich',fk:'',ts:{tn:null,vio:null,kns:null},tsFail:{},tsBusy:{},drafts:{},dsf:{k:'',l:'',q:'',p:''},bvf:{l:'',q:''},xl:{tn:null,vio:null,kns:null},xlFail:{},xlBusy:{},xlf:{g:'',s:'',d:'',k:'',p:'',l:'',v:'',q:''},xlS:'',kqd:{},loaded:false,loi:'',skew:0,simOn:false,simTime:'',
+var S={mode:'teacher',tab:'tin',sub:'lich',fk:'',ts:{tn:null,vio:null,kns:null},giai:{tn:null},giaiFail:{},giaiBusy:{},kqf:{k:'',l:'',g:'',q:''},kkf:{k:'',l:'',d:'',q:''},tsFail:{},tsBusy:{},drafts:{},dsf:{k:'',l:'',q:'',p:'',d:'',g:''},bvf:{l:'',q:''},xl:{tn:null,vio:null,kns:null},xlFail:{},xlBusy:{},xlf:{g:'',s:'',d:'',k:'',p:'',l:'',v:'',q:''},xlS:'',kqd:{},loaded:false,loi:'',skew:0,simOn:false,simTime:'',
   exams:[],news:[],lists:JSON.parse(JSON.stringify(DS_MAC_DINH)),cfg:Object.assign({},CFG_MAC_DINH),reports:[],sig:'',pw:'',
   read:{},dirtyLich:{},dirtyCai:false,busy:false,imgCache:{},draft:null};
 try{S.read=JSON.parse(localStorage.getItem('tb_read')||'{}')}catch(e){}
@@ -541,21 +542,25 @@ function manhRender(){render()}
 /* ---------- Khung chung ---------- */
 function badgeMoi(ct){var n=S.reports.filter(function(r){return r.ct===ct&&r.xuly==='moi'}).length;return n?' ('+n+')':''}
 function subTabs(){
-  var t=S.mode==='admin'
+  var t;
+  t=S.mode==='admin'
     ?[['ds','Danh sách thí sinh'],['lich','Lịch thi'],['loi','Phản hồi báo lỗi'+badgeMoi(S.tab)],['he','Hệ thống thi']]
     :[['ds','Danh sách thí sinh'],['lich','Lịch thi và mã thi'],['bao','Báo lỗi'],['xl','Theo dõi xử lý']];
+  if(S.tab==='tn')t.splice(2,0,['kq','Kết quả thi']);else if(S.tab==='kns')t.splice(1,0,['kq','Kết quả thi']);
   return '<div class="subs">'+t.map(function(x){return '<button class="'+(S.sub===x[0]?'on':'')+'" onclick="goSub(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>';
 }
-function subOK(sub){return (S.mode==='admin'?['ds','lich','loi','he']:['ds','lich','bao','xl']).indexOf(sub)>=0}
+function subOK(sub){if(sub==='kq')return S.tab==='tn'||S.tab==='kns';return (S.mode==='admin'?['ds','lich','loi','he']:['ds','lich','bao','xl']).indexOf(sub)>=0}
 function go(tab,sub){
   if(tab==='chat'&&S.mode==='admin')setTimeout(adPollList,0);
-  S.tab=tab;S.dsf={k:'',l:'',q:'',p:''};S.bvf={l:'',q:''};
+  S.tab=tab;S.dsf={k:'',l:'',q:'',p:'',d:'',g:''};S.bvf={l:'',q:''};
   if(isCT(tab)){S.draft=S.drafts[tab];if(sub)S.sub=sub;if(!subOK(S.sub))S.sub='lich'}
   render();
   if(isCT(tab)&&(S.sub==='ds'||S.sub==='bao'))taiTS(tab);
+  if(tab==='tn'&&S.sub==='kq')taiGiai(tab);
+  if(tab==='kns'&&S.sub==='kq')taiTS(tab);
   if(isCT(tab)&&S.mode==='teacher'&&S.sub==='xl')taiXL(tab,true);
 }
-function goSub(sub){S.sub=sub;S.dsf={k:'',l:'',q:'',p:''};S.bvf={l:'',q:''};render();if(sub==='ds'||sub==='bao')taiTS(S.tab);if(sub==='xl'&&S.mode==='teacher')taiXL(S.tab,true)}
+function goSub(sub){S.sub=sub;S.kqf={k:'',l:'',g:'',q:''};S.dsf={k:'',l:'',q:'',p:'',d:'',g:''};if(sub==='kq'){if(S.tab==='kns'){S.kkf={k:'',l:'',d:'',q:''};taiTS('kns')}else taiGiai(S.tab)}S.bvf={l:'',q:''};render();if(sub==='ds'||sub==='bao')taiTS(S.tab);if(sub==='xl'&&S.mode==='teacher')taiXL(S.tab,true)}
 function render(){
   var u0=document.querySelector('.modal.urg');if(u0&&S.mode!=='teacher')u0.remove();
   $('#who').innerHTML=S.mode==='admin'
@@ -575,7 +580,7 @@ function render(){
   else if(S.tab==='cai'&&S.mode==='admin')body=adminCai();
   else if(isCT(S.tab)){
     var ct=S.tab,adm=S.mode==='admin';
-    body=subTabs()+(S.sub==='ds'?dsView(ct,adm):S.sub==='lich'?(adm?adminLich(ct):examList(ct)):S.sub==='bao'?teacherBao(ct):S.sub==='xl'?teacherXL(ct):S.sub==='loi'?adminLoi(ct):adminHe(ct));
+    body=subTabs()+(S.sub==='ds'?dsView(ct,adm):S.sub==='kq'?(ct==='kns'?kqKnsView(ct):kqView(ct,adm)):S.sub==='lich'?(adm?adminLich(ct):examList(ct)):S.sub==='bao'?teacherBao(ct):S.sub==='xl'?teacherXL(ct):S.sub==='loi'?adminLoi(ct):adminHe(ct));
   }
   var head='';
   if(CHUA_CAU_HINH)head+='<div class="stat">Trang chưa được gắn với Apps Script. Thầy dán link /exec vào dòng URL_WEBAPP trong file index.html rồi đưa lại lên Vercel.</div>';
@@ -1384,19 +1389,22 @@ function dsRows(ct){
     if(f.k&&r[3]!==f.k)continue;
     if(f.p==='__none'){if(p!==null)continue}else if(f.p&&p!==f.p)continue;
     if(f.l==='__none'){if(r[4])continue}else if(f.l&&r[4]!==f.l)continue;
+    if(f.d==='du'&&!/^đủ/i.test(r[8]||''))continue;
+    if(f.d==='khong'&&!/^không/i.test(r[8]||''))continue;
+    if(f.g==='1'&&!r[9])continue;
     if(q&&norm(r[0]+' '+r[1]+' '+r[2]+' '+r[4]).indexOf(q)<0)continue;
     out.push(r);
   }
   return out;
 }
 function dsTable(ct){
-  var L=S.ts[ct]||[],rows=dsRows(ct),coMa=L.some(function(r){return r[5]}),coDiem=L.some(function(r){return r[6]});
-  var h='<tr><th>STT</th><th>Số báo danh</th><th>Tên đăng nhập</th><th>Họ và tên</th><th>Khối</th><th>Lớp</th><th>Phân hiệu</th>'+(coMa?'<th>Mã ca thi</th>':'')+(coDiem?'<th>Điểm</th>':'')+'</tr>';
+  var L=S.ts[ct]||[],rows=dsRows(ct),coMa=L.some(function(r){return r[5]}),coDiem=L.some(function(r){return r[6]}),coTg=L.some(function(r){return r[7]}),coDk=L.some(function(r){return r[8]}),coGc=L.some(function(r){return r[9]});
+  var h='<tr><th>STT</th><th>Số báo danh</th><th>Tên đăng nhập</th><th>Họ và tên</th><th>Khối</th><th>Lớp</th><th>Phân hiệu</th>'+(coMa?'<th>Mã ca thi</th>':'')+(coDiem?'<th>Điểm</th>':'')+(coTg?'<th>Thời gian</th>':'')+(coDk?'<th>Điều kiện vòng chung kết</th>':'')+(coGc?'<th>Ghi chú</th>':'')+'</tr>';
   rows.forEach(function(r,i){
     var p=phOf(r[4]);
-    h+='<tr><td>'+(i+1)+'</td><td class="code">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td>'+(r[4]?esc(r[4]):'<span class="mut">(chưa có)</span>')+'</td><td>'+(p?esc(p):'<span class="mut">(chưa rõ)</span>')+'</td>'+(coMa?'<td>'+esc(r[5])+'</td>':'')+(coDiem?'<td>'+esc(r[6])+'</td>':'')+'</tr>';
+    h+='<tr><td>'+(i+1)+'</td><td class="code">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td>'+(r[4]?esc(r[4]):'<span class="mut">(chưa có)</span>')+'</td><td>'+(p?esc(p):'<span class="mut">(chưa rõ)</span>')+'</td>'+(coMa?'<td>'+esc(r[5])+'</td>':'')+(coDiem?'<td>'+esc(r[6])+'</td>':'')+(coTg?'<td>'+esc(r[7])+'</td>':'')+(coDk?'<td>'+(/^đủ/i.test(r[8])?'<b>'+esc(r[8])+'</b>':esc(r[8]))+'</td>':'')+(coGc?'<td>'+esc(r[9])+'</td>':'')+'</tr>';
   });
-  if(!rows.length)h+='<tr><td colspan="9" class="mut">Không có thí sinh phù hợp.</td></tr>';
+  if(!rows.length)h+='<tr><td colspan="12" class="mut">Không có thí sinh phù hợp.</td></tr>';
   return h;
 }
 function dsLopOpts(ct){
@@ -1411,7 +1419,7 @@ function dsLopOpts(ct){
   return '<option value="">Tất cả các lớp</option>'+k.map(function(x){return '<option'+(S.dsf.l===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+(none?'<option value="__none"'+(S.dsf.l==='__none'?' selected':'')+'>Chưa có lớp</option>':'');
 }
 function dsLoc(doiLoc){
-  var ct=S.tab;S.dsf.k=$('#dsk').value;S.dsf.p=$('#dsp').value;S.dsf.q=$('#dsq').value;
+  var ct=S.tab;S.dsf.k=$('#dsk').value;S.dsf.p=$('#dsp').value;S.dsf.q=$('#dsq').value;S.dsf.d=($('#dsd')||{}).value||'';S.dsf.g=($('#dsg')||{}).value||'';
   if(doiLoc){S.dsf.l='';$('#dsl').innerHTML=dsLopOpts(ct)}else S.dsf.l=$('#dsl').value;
   $('#dstab').innerHTML=dsTable(ct);
   $('#dscnt').textContent='Hiển thị '+dsRows(ct).length+' / '+(S.ts[ct]||[]).length+' thí sinh';
@@ -1419,7 +1427,7 @@ function dsLoc(doiLoc){
 function dsView(ct,admin){
   var L=S.ts[ct],h='';
   if(admin)h+='<div class="card"><h2>Cập nhật danh sách từ file Excel</h2>'
-   +'<p class="mut">Thầy chọn file danh sách thí sinh xuất từ hệ thống (chọn nhiều file cùng lúc được, ví dụ 5 khối). App đọc các cột Số báo danh, Tên đăng nhập, Tên học sinh, Khối, Lớp, Mã ca thi, Điểm và cho thầy xem tóm tắt trước khi lưu. Danh sách mới thay toàn bộ danh sách cũ của cuộc thi này. Muốn cập nhật điểm sau thi thì chọn lại các file đã có điểm. App giữ nguyên dữ liệu như trong file, không tự sửa lớp.</p>'
+   +'<p class="mut">Thầy chọn file danh sách thí sinh xuất từ hệ thống (chọn nhiều file cùng lúc được, ví dụ 5 khối). App đọc các cột Số báo danh, Tên đăng nhập, Tên học sinh, Khối, Lớp, Mã ca thi, Điểm, Thời gian, Điều kiện, Ghi chú và cho thầy xem tóm tắt trước khi lưu. Danh sách mới thay toàn bộ danh sách cũ của cuộc thi này. Muốn cập nhật điểm sau thi thì chọn lại các file đã có điểm. App giữ nguyên dữ liệu như trong file, không tự sửa lớp.</p>'
    +'<input type="file" id="dsfile" accept=".xlsx" multiple> <button class="sec" onclick="docDs()">Đọc file</button> <span id="dsmsg" class="mut"></span></div>';
   h+='<div class="card"><h2>Danh sách thí sinh - '+esc(CT[ct].ten)+'</h2>';
   if(L===null){
@@ -1430,6 +1438,8 @@ function dsView(ct,admin){
   var ks={};L.forEach(function(r){ks[r[3]]=(ks[r[3]]||0)+1});
   h+='<div class="row"><div><label class="f">Phân hiệu</label><select id="dsp" onchange="dsLoc(true)"><option value="">Tất cả các phân hiệu</option>'+S.lists.ph.map(function(x){return '<option'+(S.dsf.p===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'<option value="__none"'+(S.dsf.p==='__none'?' selected':'')+'>Chưa rõ phân hiệu</option></select></div><div><label class="f">Khối</label><select id="dsk" onchange="dsLoc(true)"><option value="">Tất cả các khối</option>'+Object.keys(ks).sort().map(function(k){return '<option value="'+esc(k)+'"'+(S.dsf.k===k?' selected':'')+'>Khối '+esc(k)+' ('+ks[k]+')</option>'}).join('')+'</select></div>'
    +'<div><label class="f">Lớp</label><select id="dsl" onchange="dsLoc(false)">'+dsLopOpts(ct)+'</select></div>'
+   +(L.some(function(r){return r[8]})?'<div><label class="f">Điều kiện vòng chung kết</label><select id="dsd" onchange="dsLoc(false)"><option value="">Tất cả</option><option value="du"'+(S.dsf.d==='du'?' selected':'')+'>Đủ điều kiện</option><option value="khong"'+(S.dsf.d==='khong'?' selected':'')+'>Không đủ điều kiện</option></select></div>':'')
+   +(L.some(function(r){return r[9]})?'<div><label class="f">Ghi chú</label><select id="dsg" onchange="dsLoc(false)"><option value="">Tất cả</option><option value="1"'+(S.dsf.g==='1'?' selected':'')+'>Chỉ em có ghi chú</option></select></div>':'')
    +'<div><label class="f">Tìm (họ tên, số báo danh, tên đăng nhập)</label><input id="dsq" value="'+esc(S.dsf.q)+'" oninput="dsLoc(false)"></div></div>'
    +'<p class="mut"><span id="dscnt">Hiển thị '+dsRows(ct).length+' / '+L.length+' thí sinh</span> <button class="sec sm" onclick="taiTS(\''+ct+'\',true)">Tải lại danh sách</button></p>'
    +'<div class="tw long"><table id="dstab">'+dsTable(ct)+'</table></div></div>';
@@ -1470,9 +1480,13 @@ function docDs(){
     var ds=[],bo=0,loiCot=[];
     all.forEach(function(rows,fi){
       var hi=-1,mp={};
-      for(var i=0;i<rows.length&&hi<0;i++){for(var j=0;j<rows[i].length;j++){if(norm(rows[i][j])==='so bao danh'){hi=i;break}}}
+      for(var i=0;i<rows.length&&hi<0;i++){for(var j=0;j<rows[i].length;j++){var nj=norm(rows[i][j]);if(nj==='so bao danh'||nj==='id sbd'||nj==='sbd'){hi=i;break}}}
       if(hi<0){loiCot.push(fs[fi].name);return}
       rows[hi].forEach(function(c,j){mp[norm(c)]=j});
+      if(mp['so bao danh']===undefined){mp['so bao danh']=mp['id sbd']!==undefined?mp['id sbd']:mp['sbd']}
+      if(mp['ten hoc sinh']===undefined&&mp['ho va ten']!==undefined)mp['ten hoc sinh']=mp['ho va ten'];
+      var cDk=-1;Object.keys(mp).forEach(function(k){if(k.indexOf('dieu kien')===0||k.indexOf('du d')===0)cDk=mp[k]});
+      var cGc=mp['ghi chu']!==undefined?mp['ghi chu']:mp['can sua'];
       var col=function(r,k){var j=mp[k];return j===undefined?'':String(r[j]==null?'':r[j]).trim()};
       if(mp['ten hoc sinh']===undefined){loiCot.push(fs[fi].name);return}
       for(var i2=hi+1;i2<rows.length;i2++){
@@ -1480,7 +1494,7 @@ function docDs(){
         if(!sbd&&!ten)continue;
         if(!sbd||!ten){bo++;continue}
         var k=/\d+/.exec(col(r,'khoi'));
-        ds.push([sbd,col(r,'ten dang nhap'),ten,k?k[0]:'',col(r,'lop'),col(r,'ma ca thi'),col(r,'diem')]);
+        ds.push([sbd,col(r,'ten dang nhap'),ten,k?k[0]:'',col(r,'lop'),col(r,'ma ca thi'),col(r,'diem'),col(r,'thoi gian'),cDk<0?'':String(r[cDk]==null?'':r[cDk]).trim(),cGc===undefined?'':String(r[cGc]==null?'':r[cGc]).trim()]);
       }
     });
     if(loiCot.length){msg.textContent='';alert('Không nhận ra các cột (Số báo danh, Tên học sinh) trong file: '+loiCot.join(', '));return}
@@ -1489,8 +1503,9 @@ function docDs(){
   }).catch(function(e){msg.textContent='';alert('Chưa đọc được file: '+e.message)});
 }
 function tomTatDs(ct,ds,bo){
-  var ks={},seen={},trung=0,thieu=0,sai=0;
+  var ks={},seen={},trung=0,thieu=0,sai=0,dk=0,gcn=0;
   ds.forEach(function(r){
+    if(/^đủ/i.test(r[8]||''))dk++;if(r[9])gcn++;
     ks[r[3]||'?']=ks[r[3]||'?']||{n:0,thieu:0,sai:0};var o=ks[r[3]||'?'];o.n++;
     if(!r[4]){o.thieu++;thieu++}else if(r[3]&&r[4].charAt(0)!==r[3]){o.sai++;sai++}
     if(seen[r[0]])trung++;seen[r[0]]=1;
@@ -1499,6 +1514,7 @@ function tomTatDs(ct,ds,bo){
   m.innerHTML='<div><h2>Tóm tắt danh sách đọc được</h2><p>Tổng cộng <b>'+ds.length+'</b> thí sinh'+(bo?' ('+bo+' dòng thiếu số báo danh hoặc họ tên bị bỏ qua)':'')+'.</p>'
    +'<div class="tw"><table><tr><th>Khối</th><th>Số em</th><th>Chưa có lớp</th><th>Lớp ghi khác khối</th></tr>'
    +Object.keys(ks).sort().map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+ks[k].n+'</td><td>'+ks[k].thieu+'</td><td>'+ks[k].sai+'</td></tr>'}).join('')+'</table></div>'
+   +(dk?'<p>Đủ điều kiện tham gia vòng chung kết: <b>'+dk+'</b> em. Có ghi chú: <b>'+gcn+'</b> em.</p>':'')
    +(trung?'<p style="color:var(--warn)">Có '+trung+' dòng trùng số báo danh.</p>':'')
    +'<p class="mut">Dữ liệu được giữ nguyên như file, kể cả các em chưa có lớp hoặc ghi lớp khác khối. Lưu sẽ thay toàn bộ danh sách hiện có của '+esc(CT[ct].ten)+'.</p>'
    +'<p><button class="pri" id="btnds">Lưu danh sách</button> <button class="sec" onclick="this.closest(\'.modal\').remove()">Hủy</button></p></div>';
@@ -1510,6 +1526,230 @@ function tomTatDs(ct,ds,bo){
       m.remove();S.ts[ct]=ds;render();
     }).catch(function(e){alert('Chưa lưu được: '+loiTxt(e));b.disabled=false;b.textContent='Lưu danh sách'});
   };
+}
+
+/* ---------- Kết quả thi (danh sách đạt giải) ---------- */
+var GIAI=['Giải Nhất','Giải Nhì','Giải Ba','Giải Khuyến Khích'];
+function giaiRank(g){var i=GIAI.indexOf(g);return i<0?9:i}
+function taiGiai(ct,force){
+  if(CHUA_CAU_HINH)return Promise.resolve();
+  if(S.giaiBusy[ct]||(S.giai[ct]!==null&&!force))return Promise.resolve();
+  S.giaiBusy[ct]=1;S.giaiFail[ct]=0;
+  return jsonp({viec:'giai',ct:ct}).then(function(d){if(d.ok){S.giai[ct]=d.ds}else{S.giaiFail[ct]=1}}).catch(function(){S.giaiFail[ct]=1})
+   .then(function(){S.giaiBusy[ct]=0;if(!nhanFocus()&&!coModal())render()});
+}
+function kqRows(ct){
+  var L=S.giai[ct]||[],f=S.kqf,q=norm(f.q),out=[];
+  for(var i=0;i<L.length;i++){
+    var r=L[i];
+    if(f.k&&r[3]!==f.k)continue;
+    if(f.l==='__none'){if(r[4])continue}else if(f.l&&r[4]!==f.l)continue;
+    if(f.g&&r[9]!==f.g)continue;
+    if(q&&norm(r[0]+' '+r[1]+' '+r[2]+' '+r[4]).indexOf(q)<0)continue;
+    out.push(r);
+  }
+  return out;
+}
+function kqSapXep(L){
+  return L.map(function(r,i){return [r,i]}).sort(function(a,b){
+    return (+a[0][3]||0)-(+b[0][3]||0)||giaiRank(a[0][9])-giaiRank(b[0][9])||a[1]-b[1];
+  }).map(function(x){return x[0]});
+}
+function kqTable(ct){
+  var rows=kqRows(ct);
+  var h='<tr><th>STT</th><th>Số báo danh</th><th>Tên đăng nhập</th><th>Họ và tên</th><th>Khối</th><th>Lớp</th><th>Giải</th><th>Điểm</th><th>Thời gian làm bài</th><th>Ngày làm bài</th></tr>';
+  rows.forEach(function(r,i){
+    h+='<tr><td>'+(i+1)+'</td><td class="code">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td>'+(r[4]?esc(r[4]):'<span class="mut">(chưa có)</span>')+'</td><td><b>'+esc(r[9])+'</b></td><td>'+esc(r[6])+'</td><td>'+esc(r[7])+'</td><td>'+esc(r[8])+'</td></tr>';
+  });
+  if(!rows.length)h+='<tr><td colspan="10" class="mut">Không có học sinh phù hợp.</td></tr>';
+  return h;
+}
+function kqLopOpts(ct){
+  var L=S.giai[ct]||[],seen={},none=0;
+  L.forEach(function(r){if(S.kqf.k&&r[3]!==S.kqf.k)return;if(r[4])seen[r[4]]=1;else none++});
+  var ks=Object.keys(seen).sort(function(a,b){return a.localeCompare(b,'vi',{numeric:true})});
+  return '<option value="">Tất cả các lớp</option>'+ks.map(function(x){return '<option'+(S.kqf.l===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+(none?'<option value="__none"'+(S.kqf.l==='__none'?' selected':'')+'>Chưa có lớp ('+none+')</option>':'');
+}
+function kqLoc(doiKhoi){
+  var ct=S.tab;S.kqf.k=$('#kqk').value;S.kqf.g=$('#kqg').value;S.kqf.q=$('#kqq').value;
+  if(doiKhoi){S.kqf.l='';$('#kql').innerHTML=kqLopOpts(ct)}else S.kqf.l=$('#kql').value;
+  $('#kqtab').innerHTML=kqTable(ct);
+  $('#kqcnt').textContent='Hiển thị '+kqRows(ct).length+' / '+(S.giai[ct]||[]).length+' học sinh';
+}
+function kqThongKe(ct){
+  var L=S.giai[ct]||[],ks={};
+  L.forEach(function(r){var o=ks[r[3]]=ks[r[3]]||{n:0,g:{}};o.n++;o.g[r[9]]=(o.g[r[9]]||0)+1});
+  var tong={};L.forEach(function(r){tong[r[9]]=(tong[r[9]]||0)+1});
+  return '<div class="tw"><table><tr><th>Khối</th>'+GIAI.map(function(g){return '<th>'+esc(g)+'</th>'}).join('')+'<th>Tổng</th></tr>'
+   +Object.keys(ks).sort().map(function(k){return '<tr><td>Khối '+esc(k)+'</td>'+GIAI.map(function(g){return '<td>'+(ks[k].g[g]||0)+'</td>'}).join('')+'<td><b>'+ks[k].n+'</b></td></tr>'}).join('')
+   +'<tr><td><b>Cộng</b></td>'+GIAI.map(function(g){return '<td><b>'+(tong[g]||0)+'</b></td>'}).join('')+'<td><b>'+L.length+'</b></td></tr></table></div>';
+}
+var GK_THU_MUC={tn:'https://drive.google.com/drive/folders/1eWDEI14IT2JBlB45He9DK4WVpZl16N-5?usp=sharing'};
+var HIEN_GIAY_KHEN=false;   // đặt true để hiện lại mục giấy khen
+function gkCard(ct,admin){
+  if(!HIEN_GIAY_KHEN)return '';
+  var gk=S.lists.gk||{},tm=gk[ct+'0']||GK_THU_MUC[ct]||'',h='<div class="card"><h2>Giấy khen các lớp</h2>';
+  if(tm)h+='<p><a class="lk" href="'+esc(tm)+'" target="_blank" rel="noopener">Mở thư mục giấy khen trên Google Drive</a></p>';
+  h+='<p class="mut">Giấy khen mỗi khối là một file nén (.zip) gồm các ảnh giấy khen của học sinh đạt giải khối đó.</p><div class="row">';
+  for(var k=1;k<=5;k++){
+    var u=gk[ct+k];
+    h+='<div>'+(u?'<a class="lk" href="'+esc(u)+'" target="_blank" rel="noopener">Tải giấy khen khối '+k+' (file nén)</a>':'<span class="mut">Khối '+k+': chưa có liên kết giấy khen.</span>')+'</div>';
+  }
+  h+='</div>';
+  if(admin){
+    h+='<details style="margin-top:10px"><summary>Cài liên kết tải giấy khen (chỉ quản trị thấy)</summary>'
+     +'<p class="mut">Thầy tải 5 file nén lên Google Drive, chia sẻ "Bất kỳ ai có đường liên kết", rồi dán liên kết của từng khối vào đây. Liên kết phải bắt đầu bằng https://.</p><div class="row">';
+    h+='<div><label class="f">Thư mục giấy khen chung (nếu để trống app dùng thư mục mặc định)</label><input id="gk0" value="'+esc(gk[ct+'0']||'')+'" placeholder="https://drive.google.com/drive/folders/..."></div>';
+    for(var j=1;j<=5;j++)h+='<div><label class="f">Giấy khen khối '+j+'</label><input id="gk'+j+'" value="'+esc(gk[ct+j]||'')+'" placeholder="https://drive.google.com/..."></div>';
+    h+='</div><p><button class="pri" id="btngk" onclick="luuGk(\''+ct+'\')">Lưu liên kết giấy khen</button> <span id="gkmsg" class="mut"></span></p></details>';
+  }
+  return h+'</div>';
+}
+function luuGk(ct){
+  var gk=Object.assign({},S.lists.gk||{}),b=$('#btngk'),m=$('#gkmsg');
+  for(var k=0;k<=5;k++){var v=($('#gk'+k).value||'').trim();if(v&&!/^https:\/\//i.test(v)){alert('Liên kết '+(k?'khối '+k:'thư mục')+' phải bắt đầu bằng https://');return}if(v)gk[ct+k]=v;else delete gk[ct+k]}
+  var ds=Object.assign({},S.lists,{gk:gk});
+  b.disabled=true;m.textContent='Đang lưu...';
+  ghi({viec:'luu_cai_dat',ds:ds,cai:S.cfg}).then(function(d){
+    if(!d.ok){alert(d.loi||'Không lưu được.');b.disabled=false;m.textContent='';return}
+    S.lists=d.ds;render();
+  }).catch(function(e){alert('Chưa lưu được: '+loiTxt(e));b.disabled=false;m.textContent=''});
+}
+function kqView(ct,admin){
+  var L=S.giai[ct],h='';
+  if(admin)h+='<div class="card"><h2>Cập nhật danh sách đạt giải từ file Excel</h2>'
+   +'<p class="mut">Thầy chọn các file "Danh sách xếp giải chính thức" xuất từ hệ thống (chọn nhiều file cùng lúc được, ví dụ 5 khối). App đọc các cột Số báo danh, Tên đăng nhập, Tên học sinh, Khối, Lớp, Mã ca thi, Điểm, Thời gian làm bài, Ngày làm bài, Giải và cho thầy xem tóm tắt trước khi lưu. Danh sách mới thay toàn bộ danh sách đạt giải hiện có.</p>'
+   +'<input type="file" id="kqfile" accept=".xlsx" multiple> <button class="sec" onclick="docGiai()">Đọc file</button> <span id="kqmsg" class="mut"></span></div>';
+  h+='<div class="card"><h2>Kết quả thi cấp trường - '+esc(CT[ct].ten)+'</h2>';
+  if(L===null){
+    h+=S.giaiFail[ct]?'<p class="mut">Không tải được kết quả. <button class="sec sm" onclick="taiGiai(\''+ct+'\',true)">Thử lại</button></p>':'<p class="mut">Đang tải kết quả...</p>';
+    return h+'</div>'+gkCard(ct,admin);
+  }
+  if(!L.length)return h+'<p class="mut">Chưa có danh sách học sinh đạt giải.</p></div>'+gkCard(ct,admin);
+  h+=kqThongKe(ct)
+   +'<div class="row" style="margin-top:10px"><div><label class="f">Khối</label><select id="kqk" onchange="kqLoc(true)"><option value="">Tất cả các khối</option>'+[1,2,3,4,5].map(function(k){return '<option value="'+k+'"'+(S.kqf.k===String(k)?' selected':'')+'>Khối '+k+'</option>'}).join('')+'</select></div>'
+   +'<div><label class="f">Lớp</label><select id="kql" onchange="kqLoc(false)">'+kqLopOpts(ct)+'</select></div>'
+   +'<div><label class="f">Giải</label><select id="kqg" onchange="kqLoc(false)"><option value="">Tất cả các giải</option>'+GIAI.map(function(g){return '<option'+(S.kqf.g===g?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</select></div>'
+   +'<div><label class="f">Tìm (họ tên, số báo danh, tên đăng nhập)</label><input id="kqq" value="'+esc(S.kqf.q)+'" oninput="kqLoc(false)"></div></div>'
+   +'<p class="mut"><span id="kqcnt">Hiển thị '+kqRows(ct).length+' / '+L.length+' học sinh</span> <button class="sec sm" onclick="taiGiai(\''+ct+'\',true)">Tải lại</button></p>'
+   +'<div class="tw long"><table id="kqtab">'+kqTable(ct)+'</table></div></div>';
+  return h+gkCard(ct,admin);
+}
+function docGiai(){
+  var ct=S.tab,fs=[].slice.call(($('#kqfile')||{files:[]}).files),msg=$('#kqmsg');
+  if(!fs.length){alert('Thầy chọn file Excel danh sách xếp giải.');return}
+  msg.textContent='Đang đọc file...';
+  Promise.all(fs.map(docXlsx)).then(function(all){
+    var ds=[],bo=0,loiCot=[];
+    all.forEach(function(rows,fi){
+      var hi=-1,mp={};
+      for(var i=0;i<rows.length&&hi<0;i++){for(var j=0;j<(rows[i]||[]).length;j++){if(norm(rows[i][j])==='so bao danh'){hi=i;break}}}
+      if(hi<0){loiCot.push(fs[fi].name);return}
+      rows[hi].forEach(function(c,j){mp[norm(c)]=j});
+      if(mp['ten hoc sinh']===undefined||mp['giai']===undefined){loiCot.push(fs[fi].name);return}
+      var col=function(r,k){var j=mp[k];return j===undefined?'':String(r[j]==null?'':r[j]).trim()};
+      for(var i2=hi+1;i2<rows.length;i2++){
+        var r=rows[i2]||[],sbd=col(r,'so bao danh'),ten=col(r,'ten hoc sinh'),gi=col(r,'giai');
+        if(!sbd&&!ten)continue;
+        if(!sbd||!ten||!gi){bo++;continue}
+        var k=/\d+/.exec(col(r,'khoi'));
+        ds.push([sbd,col(r,'ten dang nhap'),ten,k?k[0]:'',col(r,'lop'),col(r,'ma ca thi'),col(r,'diem'),col(r,'thoi gian lam bai'),col(r,'ngay lam bai'),gi]);
+      }
+    });
+    if(loiCot.length){msg.textContent='';alert('Không nhận ra các cột (Số báo danh, Tên học sinh, Giải) trong file: '+loiCot.join(', '));return}
+    if(!ds.length){msg.textContent='';alert('Không đọc được học sinh nào.');return}
+    msg.textContent='';tomTatGiai(ct,kqSapXep(ds),bo);
+  }).catch(function(e){msg.textContent='';alert('Chưa đọc được file: '+e.message)});
+}
+function tomTatGiai(ct,ds,bo){
+  var ks={},seen={},trung=0,thieu=0,sai=0,la={};
+  ds.forEach(function(r){
+    var o=ks[r[3]||'?']=ks[r[3]||'?']||{n:0,thieu:0};o.n++;
+    if(!r[4]){o.thieu++;thieu++}else if(r[3]&&r[4].charAt(0)!==r[3])sai++;
+    if(seen[r[0]])trung++;seen[r[0]]=1;la[r[9]]=(la[r[9]]||0)+1;
+  });
+  var m=document.createElement('div');m.className='modal';
+  m.innerHTML='<div><h2>Tóm tắt danh sách đạt giải đọc được</h2><p>Tổng cộng <b>'+ds.length+'</b> học sinh'+(bo?' ('+bo+' dòng thiếu số báo danh, họ tên hoặc giải bị bỏ qua)':'')+'.</p>'
+   +'<div class="tw"><table><tr><th>Khối</th><th>Số em</th><th>Chưa có lớp</th></tr>'
+   +Object.keys(ks).sort().map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+ks[k].n+'</td><td>'+ks[k].thieu+'</td></tr>'}).join('')+'</table></div>'
+   +'<p>'+Object.keys(la).sort(function(a,b){return giaiRank(a)-giaiRank(b)}).map(function(g){return esc(g)+': <b>'+la[g]+'</b>'}).join('; ')+'.</p>'
+   +(trung?'<p style="color:var(--warn)">Có '+trung+' dòng trùng số báo danh.</p>':'')
+   +(sai?'<p style="color:var(--warn)">Có '+sai+' em ghi lớp khác khối.</p>':'')
+   +'<p class="mut">Dữ liệu được giữ nguyên như file, kể cả các em chưa có lớp. Lưu sẽ thay toàn bộ danh sách đạt giải hiện có của '+esc(CT[ct].ten)+'.</p>'
+   +'<p><button class="pri" id="btnkq">Lưu danh sách</button> <button class="sec" onclick="this.closest(\'.modal\').remove()">Hủy</button></p></div>';
+  document.body.appendChild(m);
+  m.querySelector('#btnkq').onclick=function(){
+    var b=this;b.disabled=true;b.textContent='Đang lưu...';
+    ghi({viec:'luu_giai',ct:ct,ds:ds}).then(function(d){
+      if(!d.ok){alert(d.loi||'Không lưu được.');b.disabled=false;b.textContent='Lưu danh sách';return}
+      m.remove();S.giai[ct]=ds;render();
+    }).catch(function(e){alert('Chưa lưu được: '+loiTxt(e));b.disabled=false;b.textContent='Lưu danh sách'});
+  };
+}
+
+/* ---------- Kết quả thi Kỹ năng sống (dùng danh sách thí sinh đã nhập) ---------- */
+function kkSo(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?-1:n}
+function kkRows(ct){
+  var L=S.ts[ct]||[],f=S.kkf,q=norm(f.q),out=[];
+  for(var i=0;i<L.length;i++){
+    var r=L[i];
+    if(f.k&&r[3]!==f.k)continue;
+    if(f.l==='__none'){if(r[4])continue}else if(f.l&&r[4]!==f.l)continue;
+    if(f.d==='du'&&!/^đủ/i.test(r[8]||''))continue;
+    if(f.d==='khong'&&!/^không/i.test(r[8]||''))continue;
+    if(q&&norm(r[0]+' '+r[1]+' '+r[2]+' '+r[4]).indexOf(q)<0)continue;
+    out.push([r,i]);
+  }
+  out.sort(function(a,b){return kkSo(b[0][6])-kkSo(a[0][6])||kkSo(a[0][7])-kkSo(b[0][7])||a[1]-b[1]});
+  return out.map(function(x){return x[0]});
+}
+function kkTable(ct){
+  var rows=kkRows(ct);
+  var h='<tr><th>STT</th><th>Số báo danh</th><th>Tên đăng nhập</th><th>Họ và tên</th><th>Khối</th><th>Lớp</th><th>Điểm</th><th>Thời gian</th><th>Điều kiện vòng chung kết</th><th>Ghi chú</th></tr>';
+  rows.forEach(function(r,i){
+    h+='<tr><td>'+(i+1)+'</td><td class="code">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td>'+(r[4]?esc(r[4]):'<span class="mut">(chưa có)</span>')+'</td><td><b>'+esc(r[6])+'</b></td><td>'+esc(r[7])+'</td><td>'+(/^đủ/i.test(r[8])?'<b>'+esc(r[8])+'</b>':esc(r[8]))+'</td><td>'+esc(r[9])+'</td></tr>';
+  });
+  if(!rows.length)h+='<tr><td colspan="10" class="mut">Không có học sinh phù hợp.</td></tr>';
+  return h;
+}
+function kkLopOpts(ct){
+  var L=S.ts[ct]||[],seen={},none=0;
+  L.forEach(function(r){if(S.kkf.k&&r[3]!==S.kkf.k)return;if(r[4])seen[r[4]]=1;else none++});
+  var ks=Object.keys(seen).sort(function(a,b){return a.localeCompare(b,'vi',{numeric:true})});
+  return '<option value="">Tất cả các lớp</option>'+ks.map(function(x){return '<option'+(S.kkf.l===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+(none?'<option value="__none"'+(S.kkf.l==='__none'?' selected':'')+'>Chưa có lớp ('+none+')</option>':'');
+}
+function kkLoc(doiKhoi){
+  var ct=S.tab;S.kkf.k=$('#kkk').value;S.kkf.d=$('#kkd').value;S.kkf.q=$('#kkq').value;
+  if(doiKhoi){S.kkf.l='';$('#kkl').innerHTML=kkLopOpts(ct)}else S.kkf.l=$('#kkl').value;
+  $('#kktab').innerHTML=kkTable(ct);
+  $('#kkcnt').textContent='Hiển thị '+kkRows(ct).length+' / '+(S.ts[ct]||[]).length+' học sinh';
+}
+function kkThongKe(ct){
+  var L=S.ts[ct]||[],ks={},du=0,kh=0;
+  L.forEach(function(r){
+    var o=ks[r[3]]=ks[r[3]]||{du:0,kh:0,max:-1,n:0};o.n++;
+    if(/^đủ/i.test(r[8]||'')){o.du++;du++}else if(/^không/i.test(r[8]||'')){o.kh++;kh++}
+    if(kkSo(r[6])>o.max)o.max=kkSo(r[6]);
+  });
+  return '<div class="tw"><table><tr><th>Khối</th><th>Tham gia</th><th>Đủ điều kiện</th><th>Không đủ điều kiện</th><th>Điểm cao nhất</th></tr>'
+   +Object.keys(ks).sort().map(function(k){return '<tr><td>Khối '+esc(k)+'</td><td>'+ks[k].n+'</td><td><b>'+ks[k].du+'</b></td><td>'+ks[k].kh+'</td><td>'+(ks[k].max<0?'':ks[k].max)+'</td></tr>'}).join('')
+   +'<tr><td><b>Toàn trường</b></td><td><b>'+L.length+'</b></td><td><b>'+du+'</b></td><td><b>'+kh+'</b></td><td></td></tr></table></div>';
+}
+function kqKnsView(ct){
+  var L=S.ts[ct],h='<div class="card"><h2>Kết quả sân chơi - '+esc(CT[ct].ten)+'</h2>';
+  if(L===null){
+    h+=S.tsFail[ct]?'<p class="mut">Không tải được kết quả. <button class="sec sm" onclick="taiTS(\''+ct+'\',true)">Thử lại</button></p>':'<p class="mut">Đang tải kết quả...</p>';
+    return h+'</div>';
+  }
+  if(!L.length)return h+'<p class="mut">Chưa có kết quả. Quản trị cập nhật ở mục Danh sách thí sinh.</p></div>';
+  h+='<p class="mut">Điều kiện tham gia vòng chung kết cấp trường: từ 180 điểm trở lên. Danh sách xếp theo điểm từ cao xuống thấp, bằng điểm thì xếp theo cột Thời gian từ nhỏ đến lớn.</p>'+kkThongKe(ct)
+   +'<div class="row" style="margin-top:10px"><div><label class="f">Khối</label><select id="kkk" onchange="kkLoc(true)"><option value="">Tất cả các khối</option>'+[1,2,3,4,5].map(function(k){return '<option value="'+k+'"'+(S.kkf.k===String(k)?' selected':'')+'>Khối '+k+'</option>'}).join('')+'</select></div>'
+   +'<div><label class="f">Lớp</label><select id="kkl" onchange="kkLoc(false)">'+kkLopOpts(ct)+'</select></div>'
+   +'<div><label class="f">Điều kiện vòng chung kết</label><select id="kkd" onchange="kkLoc(false)"><option value="">Tất cả</option><option value="du"'+(S.kkf.d==='du'?' selected':'')+'>Đủ điều kiện</option><option value="khong"'+(S.kkf.d==='khong'?' selected':'')+'>Không đủ điều kiện</option></select></div>'
+   +'<div><label class="f">Tìm (họ tên, số báo danh, tên đăng nhập)</label><input id="kkq" value="'+esc(S.kkf.q)+'" oninput="kkLoc(false)"></div></div>'
+   +'<p class="mut"><span id="kkcnt">Hiển thị '+kkRows(ct).length+' / '+L.length+' học sinh</span> <button class="sec sm" onclick="taiTS(\''+ct+'\',true)">Tải lại</button></p>'
+   +'<div class="tw long"><table id="kktab">'+kkTable(ct)+'</table></div></div>';
+  return h;
 }
 
 /* ---------- Khởi động ---------- */
